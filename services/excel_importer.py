@@ -88,26 +88,29 @@ class ExcelImporter:
                 session.add(application)
                 session.flush()  # Получаем ID заявки
                 
-                # Импорт партномеров
-                imported_count = 0
+                # Импорт партномеров - подготовка данных для bulk insert
+                part_numbers_to_add = []
                 for idx, row in df.iterrows():
                     try:
                         part_number = self._create_part_number(row, application.id)
-                        session.add(part_number)
-                        imported_count += 1
+                        part_numbers_to_add.append(part_number)
                     except Exception as e:
                         error_msg = f"Строка {idx + 2}: {str(e)}"
                         result["errors"].append(error_msg)
                         logger.error(error_msg)
+                
+                # Bulk insert для производительности
+                if part_numbers_to_add:
+                    session.bulk_save_objects(part_numbers_to_add)
                 
                 # Фиксация изменений
                 session.commit()
                 
                 result["success"] = True
                 result["application_id"] = application.id
-                result["part_numbers_imported"] = imported_count
+                result["part_numbers_imported"] = len(part_numbers_to_add)
                 
-                logger.info(f"Импортировано {imported_count} партномеров")
+                logger.info(f"Импортировано {len(part_numbers_to_add)} партномеров")
                 
             except Exception as e:
                 session.rollback()
