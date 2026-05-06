@@ -1,7 +1,20 @@
 """
 Таблицы для отображения данных.
 """
-from models import PartNumber
+import logging
+from datetime import datetime
+from typing import List, Optional, Any
+
+from PyQt6.QtWidgets import (
+    QAbstractTableModel, QTableView, QAbstractItemView, 
+    QHeaderView, QModelIndex, QMenu, QAction, QDialog,
+    QVBoxLayout, QGroupBox, QLabel, QTextEdit, QDialogButtonBox,
+    QMessageBox
+)
+from PyQt6.QtCore import Qt, QAbstractTableModel
+from PyQt6.QtGui import QColor
+
+from models import PartNumber, PartNumberHistory
 from database import DatabaseManager
 from services.tracking_service import TrackingService
 from config import config

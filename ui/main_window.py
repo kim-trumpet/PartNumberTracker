@@ -1,6 +1,17 @@
 """
 Главное окно приложения.
 """
+import logging
+from pathlib import Path
+
+from PyQt6.QtWidgets import (
+    QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, 
+    QPushButton, QLabel, QGroupBox, QTabWidget,
+    QMenuBar, QMenu, QAction, QToolBar, QStatusBar,
+    QFileDialog, QMessageBox
+)
+from PyQt6.QtCore import Qt
+
 from config import config
 from database import db_manager
 from services.excel_importer import ExcelImporter
