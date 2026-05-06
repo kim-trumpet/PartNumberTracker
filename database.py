@@ -1,10 +1,10 @@
 """
-Модуль работы с базой данных SQLite.
+Менеджер базы данных.
 """
 import logging
 from pathlib import Path
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker, Session
 
 from models import Base
@@ -33,12 +33,24 @@ class DatabaseManager:
             # Создаем директорию если не существует
             self.db_path.parent.mkdir(parents=True, exist_ok=True)
             
-            # Создаем движок SQLite
+            # Создаем движок SQLite с оптимизацией
             self.engine = create_engine(
                 f"sqlite:///{self.db_path}",
                 echo=False,  # Включить для отладки SQL запросов
-                connect_args={"check_same_thread": False}
+                connect_args={"check_same_thread": False},
+                pool_pre_ping=True,  # Проверка соединения перед использованием
+                pool_recycle=3600,  # Переподключение через час
             )
+            
+            # Оптимизация SQLite для производительности
+            @event.listens_for(self.engine, "connect")
+            def set_sqlite_pragma(dbapi_connection, connection_record):
+                cursor = dbapi_connection.cursor()
+                cursor.execute("PRAGMA journal_mode=WAL")  # Режим WAL для лучшей производительности
+                cursor.execute("PRAGMA synchronous=NORMAL")  # Баланс между безопасностью и скоростью
+                cursor.execute("PRAGMA cache_size=10000")  # Увеличение кэша
+                cursor.execute("PRAGMA temp_store=MEMORY")  # Временные таблицы в памяти
+                cursor.close()
             
             # Создаем сессию
             self.SessionLocal = sessionmaker(

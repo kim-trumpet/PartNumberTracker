@@ -41,10 +41,11 @@ class PartNumbersTableModel(QAbstractTableModel):
         """Загрузка данных из БД."""
         session = self.db_manager.get_session()
         try:
+            # Используем yield_per для эффективной работы с большими наборами данных
             self.data_list = session.query(PartNumber).filter(
                 PartNumber.is_active == True,
                 PartNumber.deleted == False
-            ).order_by(PartNumber.created_at.desc()).all()
+            ).order_by(PartNumber.created_at.desc()).yield_per(100).all()
         finally:
             session.close()
     
