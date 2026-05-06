@@ -1,7 +1,7 @@
 """
 Пользовательский интерфейс.
 """
-from main_window import MainWindow
-from .tables import PartNumbersTableView
+from ui.main_window import MainWindow
+from ui.tables import PartNumbersTableView
 
 __all__ = ["MainWindow", "PartNumbersTableView"]

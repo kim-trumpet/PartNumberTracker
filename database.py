@@ -1,6 +1,12 @@
 """
 Модуль работы с базой данных SQLite.
 """
+import logging
+from pathlib import Path
+
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker, Session
+
 from models import Base
 from config import config
 

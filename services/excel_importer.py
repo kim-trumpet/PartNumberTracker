@@ -9,7 +9,7 @@ import logging
 
 from config import config
 from models import Application, PartNumber
-from ..database import DatabaseManager
+from database import DatabaseManager
 
 logger = logging.getLogger(__name__)
 
